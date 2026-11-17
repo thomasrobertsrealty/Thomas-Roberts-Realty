@@ -3,7 +3,12 @@ import Layout from '../layouts/Layout.astro'
 import { Image, getImage } from 'astro:assets'
 import JsonLd from '../components/JsonLd.astro'
 import heroPhoto from '../assets/first-time-home-hero.webp'
-import { SITE, SERVICES } from '../lib/site.js'
+import Reviews from '../components/Reviews.astro'
+import { SITE, SERVICES, FIRST_TIME_STEPS, SCHEMA_IDS } from '../lib/site.js'
+
+// Excerpt shown in the plain-language section: one real step from the first-time buyer guide.
+const excerptStep = FIRST_TIME_STEPS.find((s) => s.title === 'Inspection and appraisal')
+const excerptNumber = FIRST_TIME_STEPS.indexOf(excerptStep) + 1
 
 const heroAlt = `Modern craftsman-style home with white board-and-batten siding, stone accents, and a dark garage door, landscaped front yard, and blue sky, representing homes for first-time buyers in ${SITE.areaSentence}`
 const heroOptimized = await getImage({ src: heroPhoto, format: 'webp', width: 1600 })
@@ -14,12 +19,13 @@ const heroSchema = {
   name: 'Home for first-time buyers in Southeast Idaho',
   description: heroAlt,
   contentLocation: SITE.areaSentence,
-  creator: { '@type': 'RealEstateAgent', name: SITE.agentName },
+  creator: { '@id': SCHEMA_IDS.agent },
 }
 ---
 
 <Layout
   title="First-Time Home Buyer Help in Southeast Idaho"
+  showLastUpdated
   description={`Thomas Roberts is a licensed real estate agent who guides first-time home buyers in ${SITE.areaSentence} from budget and pre-approval through home search, offer, and closing.`}
 >
   <Fragment slot="head">
@@ -113,10 +119,66 @@ const heroSchema = {
     </div>
   </section>
 
+  <section class="bg-stone-50 py-16">
+    <div class="mx-auto max-w-3xl px-6">
+      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold-dark">From the Guide</p>
+      <h2 class="mt-2 font-heading text-2xl text-brand sm:text-3xl">
+        A Step Explained in Plain Language
+      </h2>
+      <div class="mt-6 rounded-lg border border-stone-200 bg-white p-5">
+        <p class="text-sm font-semibold text-stone-500">Step {excerptNumber}</p>
+        <h3 class="mt-1 font-semibold text-stone-900">{excerptStep.title}</h3>
+        <p class="mt-2 text-stone-600">{excerptStep.body}</p>
+      </div>
+      <a href="/first-time-buyers" class="mt-4 inline-block text-sm font-medium text-gold-dark">
+        Read all the steps in the first-time buyer guide &rarr;
+      </a>
+    </div>
+  </section>
+
+  <section class="py-16">
+    <div class="mx-auto max-w-3xl px-6">
+      <h2 class="font-heading text-2xl text-brand sm:text-3xl">How I Price an Offer</h2>
+      <p class="mt-4 text-stone-600">
+        Comparable sales, often called comps, are similar homes near the one you want that have
+        recently sold. What those homes actually sold for is better evidence of value than a
+        listing price, which is only what a seller hopes to get.
+      </p>
+      <p class="mt-4 text-stone-600">
+        {SITE.agentName} chooses comps by looking for homes that match yours on the things that move
+        price: location, size, age, condition, and features. Homes that sold recently and close by
+        count most. When a comp differs from the home you want, such as a bigger lot or an
+        updated kitchen, that difference is weighed instead of ignored.
+      </p>
+      <p class="mt-4 text-stone-600">
+        Those comps shape the offer in two ways. They show a price range that is supported by real
+        sales, so you do not overpay. They also help decide what terms to ask for and where there
+        is room to negotiate, so your offer is competitive without being a guess.
+      </p>
+      {/* TODO: if a CMA calculator is added to the site, link to it here. None exists yet. */}
+    </div>
+  </section>
+
+  <Reviews />
+
   <section class="mx-auto max-w-3xl px-6 py-16 text-center">
     <h2 class="font-heading text-2xl text-brand">Licensed, Local, and Direct</h2>
     <p class="mt-4 text-stone-600">
-      {SITE.agentName} holds an active Idaho real estate license and works with {SITE.brokerage}, serving {SITE.areaSentence}.
+      {SITE.agentName} holds an active Idaho real estate license{
+        SITE.licenseId && <> (license no. {SITE.licenseId})</>
+      }{' '}
+      (<a
+        href={SITE.licenseLookupUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-medium text-gold-dark underline">Verify my license</a
+      >) and works with{' '}
+      <a
+        href={SITE.brokerageUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-medium text-gold-dark underline">{SITE.brokerage}</a
+      >, serving {SITE.areaSentence}.
     </p>
   </section>
 

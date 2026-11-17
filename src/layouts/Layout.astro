@@ -3,21 +3,31 @@ import '../styles/global.css'
 import Header from '../components/Header.astro'
 import Footer from '../components/Footer.astro'
 import JsonLd from '../components/JsonLd.astro'
-import { SITE, AREAS } from '../lib/site.js'
+import { getImage } from 'astro:assets'
+import headshot from '../assets/thomas-roberts-headshot.jpg'
+import { SITE, AREAS, SCHEMA_IDS } from '../lib/site.js'
 
 interface Props {
   title: string
   description: string
+  showLastUpdated?: boolean
 }
 
-const { title, description } = Astro.props
+const { title, description, showLastUpdated = false } = Astro.props
 const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString()
 const pageTitle = `${title} | ${SITE.agentName} — ${SITE.brokerage}`
 
-const realEstateAgentSchema = {
-  '@context': 'https://schema.org',
+const headshotImage = await getImage({ src: headshot, width: 640 })
+const headshotUrl = new URL(headshotImage.src, SITE.url).href
+
+// One linked graph, defined once here and emitted on every page. Other pages reference these
+// entities by @id (see SCHEMA_IDS in site.js) instead of repeating them.
+const realEstateAgentEntity = {
   '@type': 'RealEstateAgent',
+  '@id': SCHEMA_IDS.agent,
   name: SITE.agentName,
+  image: headshotUrl,
+  sameAs: [SITE.brokerageUrl],
   description: `${SITE.agentName} is a licensed real estate agent with ${SITE.brokerage} who guides first-time home buyers in ${SITE.areaSentence} from budget and pre-approval through home search, offer, and closing.`,
   url: SITE.url,
   telephone: SITE.phoneRaw,
@@ -32,10 +42,34 @@ const realEstateAgentSchema = {
     addressRegion: SITE.addressRegion,
     addressCountry: 'US',
   },
-  worksFor: {
-    '@type': 'RealEstateOrganization',
-    name: SITE.brokerage,
+  worksFor: { '@id': SCHEMA_IDS.org },
+  hasCredential: {
+    '@type': 'EducationalOccupationalCredential',
+    credentialCategory: 'license',
+    name: 'Idaho real estate license',
+    url: SITE.licenseLookupUrl,
   },
+}
+
+const brokerageEntity = {
+  '@type': 'RealEstateOrganization',
+  '@id': SCHEMA_IDS.org,
+  name: SITE.brokerage,
+  url: new URL(SITE.brokerageUrl).origin,
+}
+
+const websiteEntity = {
+  '@type': 'WebSite',
+  '@id': SCHEMA_IDS.website,
+  name: `${SITE.agentName} — First-Time Home Buyer Help in Southeast Idaho`,
+  url: SITE.url,
+  publisher: { '@id': SCHEMA_IDS.agent },
+  inLanguage: 'en-US',
+}
+
+const realEstateAgentSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [realEstateAgentEntity, brokerageEntity, websiteEntity],
 }
 ---
 
@@ -91,6 +125,6 @@ const realEstateAgentSchema = {
     <main class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer showLastUpdated={showLastUpdated} />
   </body>
 </html>

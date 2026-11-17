@@ -2,21 +2,19 @@
 import { Image } from 'astro:assets'
 import Layout from '../layouts/Layout.astro'
 import JsonLd from '../components/JsonLd.astro'
-import { SITE } from '../lib/site.js'
+import { SITE, SCHEMA_IDS } from '../lib/site.js'
 import headshot from '../assets/thomas-roberts-headshot.jpg'
 
-const personSchema = {
+// The agent entity itself is defined once in Layout.astro; this page just says it is "about" it.
+const aboutPageSchema = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: SITE.agentName,
-  jobTitle: 'Real Estate Agent',
-  worksFor: {
-    '@type': 'RealEstateOrganization',
-    name: SITE.brokerage,
-  },
-  telephone: SITE.phoneRaw,
-  email: SITE.email,
+  '@type': 'AboutPage',
+  '@id': `${SITE.url}/about#webpage`,
+  name: 'About Thomas Roberts',
   url: `${SITE.url}/about`,
+  isPartOf: { '@id': SCHEMA_IDS.website },
+  about: { '@id': SCHEMA_IDS.agent },
+  mainEntity: { '@id': SCHEMA_IDS.agent },
 }
 ---
 
@@ -25,7 +23,7 @@ const personSchema = {
   description={`Meet ${SITE.agentName}, a licensed real estate agent with ${SITE.brokerage} who guides first-time home buyers in ${SITE.areaSentence}.`}
 >
   <Fragment slot="head">
-    <JsonLd data={personSchema} />
+    <JsonLd data={aboutPageSchema} />
   </Fragment>
 
   <section class="bg-brand py-12 text-center text-white">

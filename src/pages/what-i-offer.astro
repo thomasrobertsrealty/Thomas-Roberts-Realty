@@ -1,18 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import JsonLd from '../components/JsonLd.astro'
-import { SITE, SERVICES } from '../lib/site.js'
+import { SITE, SERVICES, SCHEMA_IDS } from '../lib/site.js'
 
 const serviceSchemas = SERVICES.map((service) => ({
   '@context': 'https://schema.org',
   '@type': 'Service',
+  '@id': `${SITE.url}/what-i-offer#${service.slug}`,
   serviceType: service.name,
   name: `${service.name} — ${SITE.agentName}`,
   description: service.offerSentence,
-  provider: {
-    '@type': 'RealEstateAgent',
-    name: SITE.agentName,
-  },
+  url: `${SITE.url}/what-i-offer`,
+  provider: { '@id': SCHEMA_IDS.agent },
   areaServed: SITE.areaSentence,
 }))
 ---

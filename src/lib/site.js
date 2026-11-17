@@ -1,9 +1,8 @@
 export const SITE = {
-  // Vercel is configured with the apex idahoforsalebyowner.com as the primary domain (www and the
-  // old thomasrobertsrealty.co domains 308-redirect here) — this must match, or canonical tags/sitemap
-  // end up pointing at a URL that redirects instead of the page that actually serves 200, which
-  // Google's docs flag as a canonicalization error.
-  url: 'https://idahoforsalebyowner.com',
+  // This must match the primary domain configured in Vercel (other domains should 308-redirect to it),
+  // or canonical tags/sitemap end up pointing at a URL that redirects instead of the page that
+  // actually serves 200, which Google's docs flag as a canonicalization error.
+  url: 'https://thomasrobertsrealty.co',
   // Google Analytics 4 Measurement ID (looks like G-XXXXXXXXXX). Leave empty to disable tracking.
   gaMeasurementId: 'G-HSRVSKV2D9',
   agentName: 'Thomas Roberts',
@@ -13,6 +12,15 @@ export const SITE = {
   email: 'ThomasRobertsRealty@gmail.com',
   // TODO: add your Idaho real estate license number
   licenseNumber: 'Licensed Idaho Real Estate Agent',
+  // TODO: add the actual license number here (string, e.g. 'SP12345'). While this is empty, the
+  // homepage shows only the "Verify my license" link and no number.
+  licenseId: '',
+  // Official Idaho license search (Division of Occupational and Professional Licenses, which
+  // houses the Idaho Real Estate Commission). Linked from the "Verify my license" link.
+  licenseLookupUrl: 'https://edopl.idaho.gov/OnlineServices/?link=PubSearch',
+  // Agent profile page on the brokerage's own site.
+  // TODO: confirm this profile page is yours and still live.
+  brokerageUrl: 'https://silvercreekrealty.net/profile/Thomas-Roberts/',
   addressLocality: 'Idaho Falls',
   addressRegion: 'ID',
   tagline: 'First-Time Home Buying in Southeast Idaho, Explained and Guided',
@@ -20,6 +28,14 @@ export const SITE = {
   areaSentence:
     'Idaho Falls, Rexburg, Rigby, Ammon, Shelley, Blackfoot, and surrounding areas',
   responseCommitment: 'Thomas responds the same business day for messages received during business hours.',
+}
+
+// Stable @id values for schema.org entities. The full entities are defined once in Layout.astro;
+// every other page links to them with { '@id': ... } instead of re-describing them.
+export const SCHEMA_IDS = {
+  agent: `${SITE.url}/#agent`,
+  org: `${SITE.url}/#org`,
+  website: `${SITE.url}/#website`,
 }
 
 // First-time buyer services. Every field renders as real, visible HTML text so search and AI
@@ -107,4 +123,33 @@ export const NAV_LINKS = [
   { href: '/first-time-buyers', label: 'First-Time Buyers' },
   { href: '/about', label: 'About' },
   { href: '/faq', label: 'FAQ' },
+]
+
+// Steps of the first-time buyer process. Shared so the guide page and the homepage excerpt
+// always show the same text.
+export const FIRST_TIME_STEPS = [
+  {
+    title: 'Get your finances in order',
+    body: 'Check your credit, figure out a monthly payment you are comfortable with, and plan for a down payment and closing costs. A mortgage lender can look at your numbers and tell you what you qualify for.',
+  },
+  {
+    title: 'Get pre-approved',
+    body: 'A pre-approval letter from a lender shows sellers you are a serious buyer and sets your price range before you start touring.',
+  },
+  {
+    title: 'Search and tour homes',
+    body: 'List your must-haves and nice-to-haves, then tour homes with Thomas, who points out what to look for beyond the staging.',
+  },
+  {
+    title: 'Make an offer',
+    body: 'Using comparable sales, Thomas helps you choose a price and terms that are competitive without overpaying.',
+  },
+  {
+    title: 'Inspection and appraisal',
+    body: 'Once your offer is accepted, a home inspection and the lender appraisal check the home’s condition and value. You can negotiate repairs based on what the inspection finds.',
+  },
+  {
+    title: 'Close and get your keys',
+    body: 'You sign final paperwork at the title company, bring your closing funds, and the home is yours.',
+  },
 ]

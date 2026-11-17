@@ -1,6 +1,16 @@
 ---
 import { SITE, NAV_LINKS } from '../lib/site.js'
-const year = new Date().getFullYear()
+const { showLastUpdated = false } = Astro.props
+// Evaluated at build time, so this is the date of the last build, not a hard-coded value.
+const builtAt = new Date()
+const year = builtAt.getFullYear()
+const builtIso = builtAt.toISOString().slice(0, 10)
+const builtLabel = builtAt.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'America/Denver',
+})
 ---
 
 <footer class="mt-16 bg-brand text-stone-200">
@@ -39,5 +49,13 @@ const year = new Date().getFullYear()
     &copy; {year} {SITE.agentName} &mdash; {SITE.brokerage}. Serving Southeast Idaho.
     <span class="mx-1">&middot;</span>
     <a href="/privacy" class="underline hover:text-gold">Privacy Policy</a>
+    {
+      showLastUpdated && (
+        <>
+          <span class="mx-1">&middot;</span>
+          Last updated <time datetime={builtIso}>{builtLabel}</time>
+        </>
+      )
+    }
   </div>
 </footer>

@@ -1,34 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import JsonLd from '../components/JsonLd.astro'
-import { SITE } from '../lib/site.js'
+import { SITE, FIRST_TIME_STEPS } from '../lib/site.js'
 
-const steps = [
-  {
-    title: 'Get your finances in order',
-    body: 'Check your credit, figure out a monthly payment you are comfortable with, and plan for a down payment and closing costs. A mortgage lender can look at your numbers and tell you what you qualify for.',
-  },
-  {
-    title: 'Get pre-approved',
-    body: 'A pre-approval letter from a lender shows sellers you are a serious buyer and sets your price range before you start touring.',
-  },
-  {
-    title: 'Search and tour homes',
-    body: 'List your must-haves and nice-to-haves, then tour homes with Thomas, who points out what to look for beyond the staging.',
-  },
-  {
-    title: 'Make an offer',
-    body: 'Using comparable sales, Thomas helps you choose a price and terms that are competitive without overpaying.',
-  },
-  {
-    title: 'Inspection and appraisal',
-    body: 'Once your offer is accepted, a home inspection and the lender appraisal check the home’s condition and value. You can negotiate repairs based on what the inspection finds.',
-  },
-  {
-    title: 'Close and get your keys',
-    body: 'You sign final paperwork at the title company, bring your closing funds, and the home is yours.',
-  },
-]
+const steps = FIRST_TIME_STEPS
 
 const faqs = [
   {
