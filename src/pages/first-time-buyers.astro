@@ -1,43 +1,105 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import JsonLd from '../components/JsonLd.astro'
+import SourceLinks from '../components/SourceLinks.astro'
 import { SITE, FIRST_TIME_STEPS } from '../lib/site.js'
+import { SRC } from '../lib/sources.js'
+
+const agent = SITE.agentName
+const brokerage = SITE.brokerage
+const area = SITE.areaSentence
 
 const steps = FIRST_TIME_STEPS
 
+// Each answer is a list of blocks: { text, lead?, sources? } or { note: true, text }. An answer can also
+// carry `more`, a link to the deeper page that owns the topic.
+// Every answer names its subject, so it makes sense even if read without the rest of the page.
 const faqs = [
   {
     q: 'How do I buy my first home in Idaho Falls?',
-    a: `The usual path is to get pre-approved with a lender, search and tour homes, make an offer, complete the inspection and appraisal, and close. ${SITE.agentName} guides first-time buyers through each step in ${SITE.areaSentence}.`,
+    blocks: [
+      {
+        text: `To buy your first home in Idaho Falls, you get your finances in order, get pre-approved with a mortgage lender, search and tour homes, make an offer, complete the home inspection and appraisal, and close. ${agent}, a licensed Idaho real estate agent with ${brokerage}, guides first-time buyers through each step in ${area}.`,
+      },
+    ],
   },
   {
-    q: 'How much do I need for a down payment?',
-    a: 'It depends on the loan type. Some loans allow low down payments, and a lender can tell you what fits your situation. You should also budget for closing costs and the inspection.',
+    q: 'How much do I need for a down payment when buying my first home in Idaho?',
+    blocks: [
+      {
+        text: 'It depends on the loan. Eligible buyers can put down as little as 3% on a conventional loan (20% avoids mortgage insurance), FHA loans can start at 3.5%, and VA and USDA loans can require 0% down for eligible buyers. Idaho Housing also offers down payment assistance of up to 8% of the sales price. Plan for closing costs and a home inspection on top of the down payment.',
+        sources: [SRC.fannieHomeReady, SRC.hudFha, SRC.vaPurchase, SRC.usdaGuaranteed, SRC.idahoHousingDpa],
+      },
+      {
+        note: true,
+        text: `${agent} is not a lender. Loan requirements vary by lender, so confirm the details with a mortgage lender.`,
+      },
+    ],
+    more: {
+      href: '/first-time-buyer-loans-idaho',
+      label: 'Compare loan types, requirements, and down payment assistance',
+    },
   },
   {
-    q: 'Do I need a real estate agent to buy a home?',
-    a: `You are not required to use one, but an agent helps with search, pricing, negotiation, and keeping the contract deadlines on track. ${SITE.agentName} explains every step so first-time buyers know what they are signing.`,
+    q: 'What are closing costs and the home inspection when buying a home in Idaho?',
+    blocks: [
+      {
+        text: 'Closing costs are the fees you pay to finish the purchase, separate from your down payment, such as lender charges, the appraisal, title insurance, and prepaid items. The home inspection and real estate agent fees are not required by the mortgage, so the CFPB lists them as other homebuying expenses.',
+        sources: [SRC.cfpbClosingCosts],
+      },
+      {
+        note: true,
+        text: `${agent} is not a lender. Confirm closing cost details with a mortgage lender.`,
+      },
+    ],
+    more: {
+      href: '/closing-costs-and-inspection-idaho',
+      label: 'Closing costs, inspection, and appraisal explained',
+    },
   },
   {
-    q: 'Can I get help before I am ready to buy?',
-    a: `Yes. ${SITE.agentName} offers a free 20 to 30 minute buyer consultation by video call, even if you are months away from buying.`,
+    q: 'Do I need a real estate agent to buy a home, and what does it cost me?',
+    blocks: [
+      {
+        text: `You are not required to use a real estate agent to buy a home, but an agent helps with searching for homes, pricing, negotiation, and keeping contract deadlines on track. ${agent}, a licensed agent with ${brokerage}, explains every step so first-time buyers know what they are signing.`,
+      },
+      {
+        text: `Under rules that took effect August 17, 2024, an agent working with a buyer must have a written agreement with them before touring a home. That agreement has to state the agent’s compensation as a specific amount or rate, and it must say that broker fees and commissions are not set by law and are fully negotiable. The first consultation with ${agent} is free, and he explains how his compensation works on that call, before you agree to anything.`,
+        sources: [SRC.narSettlement],
+      },
+    ],
+  },
+  {
+    q: 'Can I get help before I am ready to buy a home?',
+    blocks: [
+      {
+        text: `Yes. ${agent} offers first-time buyers a free 20 to 30 minute buyer consultation by video call, even if you are months away from buying a home. There is no obligation.`,
+      },
+    ],
   },
 ]
 
+// Plain-text version of each answer for the FAQ structured data (tables and links are left out).
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: faqs.map((item) => ({
     '@type': 'Question',
     name: item.q,
-    acceptedAnswer: { '@type': 'Answer', text: item.a },
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.blocks
+        .filter((b) => b.text && !b.note)
+        .map((b) => (b.lead ? `${b.lead} ${b.text}` : b.text))
+        .join(' '),
+    },
   })),
 }
 ---
 
 <Layout
   title="First-Time Home Buyer Guide"
-  description={`A plain-language guide for first-time home buyers in ${SITE.areaSentence}: the steps from budget and pre-approval to offer and closing, with local help from ${SITE.agentName}.`}
+  description={`A plain-language guide for first-time home buyers in ${area}: the steps from budget and pre-approval to offer and closing, with local help from ${agent}.`}
 >
   <Fragment slot="head">
     <JsonLd data={faqSchema} />
@@ -45,23 +107,26 @@ const faqSchema = {
 
   <section class="bg-brand py-12 text-center text-white">
     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-gold">First-Time Buyers</p>
-    <h1 class="mt-3 font-heading text-3xl sm:text-4xl">Buying Your First Home: The Steps</h1>
+    <h1 class="mt-3 font-heading text-3xl sm:text-4xl">
+      Buying Your First Home in Southeast Idaho: The Steps
+    </h1>
   </section>
 
   <section class="mx-auto max-w-3xl px-6 py-16">
     <p class="text-lg text-stone-700">
-      Thomas Roberts helps first-time home buyers in {SITE.areaSentence} understand the buying
-      process and make confident decisions, from budget and pre-approval through home search,
-      offer, and closing.
+      To buy your first home in Idaho Falls, you get your finances in order, get pre-approved by a
+      lender, tour homes, make an offer, complete the inspection and appraisal, then close and get
+      your keys. Here is what each step looks like, so nothing comes as a surprise.
     </p>
     <p class="mt-4 text-stone-600">
-      Here is what the process looks like, so nothing comes as a surprise.
+      {agent} is a licensed Idaho real estate agent with {brokerage}, helping first-time buyers in
+      {area} understand the buying process and make confident decisions.
     </p>
   </section>
 
   <section class="bg-stone-50 py-16">
     <div class="mx-auto max-w-3xl px-6">
-      <h2 class="font-heading text-2xl text-brand">The path to your first home</h2>
+      <h2 class="font-heading text-2xl text-brand">{`The ${steps.length} Steps to Buying Your First Home`}</h2>
       <ol class="mt-8 space-y-6">
         {
           steps.map((step, i) => (
@@ -72,6 +137,15 @@ const faqSchema = {
               <div>
                 <h3 class="font-semibold text-stone-900">{step.title}</h3>
                 <p class="mt-1 text-stone-600">{step.body}</p>
+                {step.links && (
+                  <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                    {step.links.map((l) => (
+                      <a href={l.href} class="font-medium text-gold-dark underline">
+                        {l.label} &rarr;
+                      </a>
+                    ))}
+                  </p>
+                )}
               </div>
             </li>
           ))
@@ -81,30 +155,102 @@ const faqSchema = {
   </section>
 
   <section class="mx-auto max-w-3xl px-6 py-16">
-    <h2 class="font-heading text-2xl text-brand">Common questions</h2>
-    <div class="mt-8 space-y-8">
+    <h2 class="font-heading text-2xl text-brand">
+      First-Time Home Buyer Questions in Idaho Falls and Southeast Idaho
+    </h2>
+    <div class="mt-8 space-y-10">
       {
         faqs.map((item) => (
           <div>
             <h3 class="font-semibold text-stone-900">{item.q}</h3>
-            <p class="mt-2 text-stone-600">{item.a}</p>
+            {item.blocks.map((block) =>
+              block.note ? (
+                <p class="mt-3 text-sm text-stone-500">{block.text}</p>
+              ) : (
+                <Fragment>
+                  <p class="mt-3 text-stone-600">
+                    {block.lead && <strong class="font-semibold text-stone-900">{block.lead} </strong>}
+                    {block.text}
+                  </p>
+                  {block.sources && <SourceLinks sources={block.sources} />}
+                </Fragment>
+              )
+            )}
+            {item.more && (
+              <p class="mt-3 text-sm">
+                <a href={item.more.href} class="font-medium text-gold-dark underline">
+                  {item.more.label} &rarr;
+                </a>
+              </p>
+            )}
           </div>
         ))
       }
     </div>
   </section>
 
+  <section class="bg-stone-50 py-16">
+    <div class="mx-auto max-w-3xl px-6">
+      <h2 class="font-heading text-2xl text-brand">Go Deeper on Your First Home Purchase</h2>
+      <ul class="mt-6 space-y-4">
+        <li>
+          <a href="/how-much-house-can-i-afford-idaho" class="font-medium text-gold-dark underline">
+            How much house can I afford in Idaho?
+          </a>
+          <p class="mt-1 text-stone-600">
+            How lenders look at income, debt, and credit, and how preapproval works.
+          </p>
+        </li>
+        <li>
+          <a href="/first-time-buyer-loans-idaho" class="font-medium text-gold-dark underline">
+            First-time buyer loans and down payment help in Idaho
+          </a>
+          <p class="mt-1 text-stone-600">
+            Compare conventional, FHA, VA, and USDA loans, plus Idaho Housing down payment assistance.
+          </p>
+        </li>
+        <li>
+          <a href="/first-time-buyer-areas-southeast-idaho" class="font-medium text-gold-dark underline">
+            Where to buy your first home near Idaho Falls
+          </a>
+          <p class="mt-1 text-stone-600">
+            Compare Idaho Falls, Ammon, Rigby, Shelley, Blackfoot, and Rexburg.
+          </p>
+        </li>
+        <li>
+          <a href="/my-plan" class="font-medium text-gold-dark underline">
+            Home buying calculator and readiness checklist (free account)
+          </a>
+          <p class="mt-1 text-stone-600">
+            Estimate your monthly payment and see what to do before you buy. You log in or create a
+            free account to use it.
+          </p>
+        </li>
+        <li>
+          <a href="/closing-costs-and-inspection-idaho" class="font-medium text-gold-dark underline">
+            Closing costs, inspection, and appraisal for first-time buyers
+          </a>
+          <p class="mt-1 text-stone-600">
+            What closing costs cover and what happens from accepted offer to closing day.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
   <section class="bg-gold/10 py-16">
     <div class="mx-auto max-w-3xl px-6">
-      <h2 class="font-heading text-2xl text-brand">Not sure where to start? Talk it through first</h2>
+      <h2 class="font-heading text-2xl text-brand">
+        {`Free First-Time Buyer Consultation With ${agent}`}
+      </h2>
       <p class="mt-4 text-stone-600">
-        Book a free buyer consultation. Thomas spends 20 to 30 minutes with you on a Google Meet
-        video call covering the buying process, your budget, pre-approval, and what to do first.
-        There's no obligation.
+        {agent}, a licensed Idaho real estate agent with {brokerage}, offers first-time buyers a
+        free 20 to 30 minute video call on Google Meet. The call covers the buying process, your
+        budget, pre-approval, and what to do first. There is no obligation.
       </p>
       <p class="mt-3 text-sm text-stone-500">
-        Thomas is not an attorney or a lender. For legal questions, ask a real estate attorney; for
-        loan options, talk with a mortgage lender.
+        {agent} is not an attorney or a mortgage lender. For legal questions, ask a real estate
+        attorney; for loan options, talk with a mortgage lender.
       </p>
       <a href="/get-started" class="mt-4 inline-block font-medium text-gold-dark">
         Book your free first-time buyer consultation &rarr;
@@ -114,10 +260,20 @@ const faqSchema = {
 
   <section class="bg-brand py-16 text-white">
     <div class="mx-auto max-w-3xl px-6 text-center">
-      <h2 class="font-heading text-2xl">See how I can help</h2>
+      <h2 class="font-heading text-2xl">
+        {`How ${agent} Helps First-Time Buyers From Pre-Approval to Closing`}
+      </h2>
+      <p class="mt-3 text-stone-200">
+        {agent} helps first-time buyers with home search and tours, offers and negotiation, and the
+        contract-to-closing process.
+      </p>
       <div class="mt-6 flex flex-wrap justify-center gap-4">
-        <a href="/what-i-offer" class="text-sm font-medium text-gold">How I Help &rarr;</a>
-        <a href="/get-started" class="text-sm font-medium text-gold">Get Started &rarr;</a>
+        <a href="/what-i-offer" class="text-sm font-medium text-gold">
+          See how Thomas helps first-time buyers &rarr;
+        </a>
+        <a href="/get-started" class="text-sm font-medium text-gold">
+          Book a free buyer consultation &rarr;
+        </a>
       </div>
     </div>
   </section>

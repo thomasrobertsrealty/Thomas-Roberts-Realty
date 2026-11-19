@@ -1,7 +1,8 @@
 export const SITE = {
-  // This must match the primary domain configured in Vercel (other domains should 308-redirect to it),
-  // or canonical tags/sitemap end up pointing at a URL that redirects instead of the page that
-  // actually serves 200, which Google's docs flag as a canonicalization error.
+  // Vercel is configured with the apex thomasrobertsrealty.co as the primary domain (www and the
+  // old idahoforsalebyowner.com domain redirect here) - this must match, or canonical tags/sitemap
+  // end up pointing at a URL that redirects instead of the page that actually serves 200, which
+  // Google's docs flag as a canonicalization error.
   url: 'https://thomasrobertsrealty.co',
   // Google Analytics 4 Measurement ID (looks like G-XXXXXXXXXX). Leave empty to disable tracking.
   gaMeasurementId: 'G-HSRVSKV2D9',
@@ -121,6 +122,7 @@ export const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/what-i-offer', label: 'What I Offer' },
   { href: '/first-time-buyers', label: 'First-Time Buyers' },
+  { href: '/my-plan', label: 'My Plan' },
   { href: '/about', label: 'About' },
   { href: '/faq', label: 'FAQ' },
 ]
@@ -130,26 +132,34 @@ export const NAV_LINKS = [
 export const FIRST_TIME_STEPS = [
   {
     title: 'Get your finances in order',
-    body: 'Check your credit, figure out a monthly payment you are comfortable with, and plan for a down payment and closing costs. A mortgage lender can look at your numbers and tell you what you qualify for.',
+    body: 'Before you buy a home, check your credit, decide on a monthly payment you are comfortable with, and plan for a down payment and closing costs. A mortgage lender can review your numbers and tell you what you qualify for.',
+    links: [
+      { href: '/how-much-house-can-i-afford-idaho', label: 'How much house can I afford in Idaho?' },
+      { href: '/my-plan', label: 'Home buying calculator (free account)' },
+    ],
   },
   {
     title: 'Get pre-approved',
-    body: 'A pre-approval letter from a lender shows sellers you are a serious buyer and sets your price range before you start touring.',
+    body: 'A pre-approval is a letter from a mortgage lender saying how much they are likely to lend you. It shows sellers you are a serious buyer and sets your price range before you start touring homes.',
+    links: [{ href: '/how-much-house-can-i-afford-idaho', label: 'How preapproval works' }],
   },
   {
     title: 'Search and tour homes',
-    body: 'List your must-haves and nice-to-haves, then tour homes with Thomas, who points out what to look for beyond the staging.',
+    body: `List your must-haves and nice-to-haves for a home, then tour homes with ${SITE.agentName}, who points out what to look for beyond the staging.`,
+    links: [{ href: '/first-time-buyer-areas-southeast-idaho', label: 'Compare towns near Idaho Falls' }],
   },
   {
     title: 'Make an offer',
-    body: 'Using comparable sales, Thomas helps you choose a price and terms that are competitive without overpaying.',
+    body: `Once you find a home, ${SITE.agentName} uses comparable sales (recent sales of similar nearby homes) to help you choose a price and terms that are competitive without overpaying.`,
   },
   {
     title: 'Inspection and appraisal',
-    body: 'Once your offer is accepted, a home inspection and the lender appraisal check the home’s condition and value. You can negotiate repairs based on what the inspection finds.',
+    body: 'After the seller accepts your offer, a home inspection and the lender’s appraisal check the home’s condition and value. You can negotiate repairs based on what the inspection finds.',
+    links: [{ href: '/closing-costs-and-inspection-idaho', label: 'Closing costs, inspection, and appraisal explained' }],
   },
   {
     title: 'Close and get your keys',
-    body: 'You sign final paperwork at the title company, bring your closing funds, and the home is yours.',
+    body: 'At closing, you sign the final paperwork at the title company and bring your closing funds. After that, the home is yours and you get the keys.',
+    links: [{ href: '/closing-costs-and-inspection-idaho', label: 'What happens from accepted offer to closing day' }],
   },
 ]
