@@ -42,7 +42,7 @@ const realEstateAgentEntity = {
     addressRegion: SITE.addressRegion,
     addressCountry: 'US',
   },
-  worksFor: { '@id': SCHEMA_IDS.org },
+  parentOrganization: { '@id': SCHEMA_IDS.org },
   hasCredential: {
     '@type': 'EducationalOccupationalCredential',
     credentialCategory: 'license',
@@ -52,7 +52,7 @@ const realEstateAgentEntity = {
 }
 
 const brokerageEntity = {
-  '@type': 'RealEstateOrganization',
+  '@type': 'Organization',
   '@id': SCHEMA_IDS.org,
   name: SITE.brokerage,
   url: new URL(SITE.brokerageUrl).origin,
