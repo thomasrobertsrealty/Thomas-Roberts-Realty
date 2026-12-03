@@ -58,8 +58,22 @@ const aboutPageSchema = {
         <strong>{SITE.agentName} serves {SITE.areaSentence}.</strong>
       </p>
       <ul class="space-y-2">
-        <li>&bull; {SITE.licenseNumber}</li>
-        <li>&bull; {SITE.brokerage}</li>
+        <li>
+          &bull; {SITE.licenseNumber} (<a
+            href={SITE.licenseLookupUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-gold-dark underline">Verify my license</a
+          >)
+        </li>
+        <li>
+          &bull; {SITE.brokerage} (<a
+            href={SITE.brokerageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-gold-dark underline">My brokerage profile</a
+          >)
+        </li>
         <li>&bull; First-time buyer guidance: consultation, home search, offers, and closing</li>
       </ul>
     </div>
