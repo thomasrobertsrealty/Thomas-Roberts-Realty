@@ -49,6 +49,16 @@ const realEstateAgentEntity = {
     name: 'Idaho real estate license',
     url: SITE.licenseLookupUrl,
   },
+  makesOffer: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+    itemOffered: {
+      '@type': 'Service',
+      name: 'Free Buyer Consultation',
+      description: 'A free 20 to 30 minute video call covering the buying process, your budget, and what to do first.',
+    },
+  },
 }
 
 const brokerageEntity = {
